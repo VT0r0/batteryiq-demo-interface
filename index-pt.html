@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>BatteryIQ | Monitorização BMS</title>
+    <link href="assets/css/styles.css" rel="stylesheet" />
+    <script defer src="assets/js/language.js"></script>
+    <script defer src="assets/js/demo-data-pt.js"></script>
+    <script defer src="assets/js/app.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <span class="logo">ϟ</span>
+            <div>
+                <strong>BatteryIQ</strong>
+                <small>Monitorização · Previsão · Manutenção</small>
+            </div>
+        </div>
+        <div class="top">
+            <label class="language-picker" for="language-select">
+                <span aria-hidden="true" class="language-icon">🌐</span>
+                <span class="language-label">Idioma</span>
+                <select aria-label="Idioma" id="language-select">
+                    <option lang="en" value="en">English</option>
+                    <option lang="pt-PT" selected value="pt">Português (Portugal)</option>
+                </select>
+            </label>
+            <span class="online" id="connection">● Simulação ligada</span>
+            <span id="updated"></span>
+            <button id="pause">Ⅱ Pausar</button>
+            <button aria-label="Definições" data-go="settings">⚙</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside>
+            <nav id="nav">
+                <button class="active" data-page="dashboard">▦   Painel geral</button>
+                <button data-page="live">⌁   Dados em tempo real</button>
+                <button data-page="history">▥   Histórico e tendências</button>
+                <button data-page="predictions">◷   Previsões e manutenção</button>
+                <button data-page="alerts">♧   Alertas e notificações <span id="count"></span></button>
+                <button data-page="settings">⚙   Definições</button>
+                <button data-page="system">▣   Sistema e sensores</button>
+                <button data-page="reports">▤   Relatórios</button>
+            </nav>
+
+            <section class="panel status">
+                <h3>Estado do sistema</h3>
+                <p>BMS de demonstração <b>● Ligado</b></p>
+                <p>Registo de dados <b>● Ativo</b></p>
+                <p>Motor de previsão <b>● Demonstração</b></p>
+                <p>Correio eletrónico (SMTP) <b class="muted">Não ligado</b></p>
+            </section>
+
+            <footer>
+                ◉ Plataforma Raspberry Pi / Debian<br />
+                <small>Simulação autónoma no navegador</small>
+            </footer>
+        </aside>
+
+        <main>
+            <div class="heading">
+                <div>
+                    <h1 id="page-title">Visão geral do sistema de baterias</h1>
+                    <p id="subtitle">Estado em tempo real, desempenho histórico e previsões de manutenção</p>
+                </div>
+                <label>
+                    Histórico
+                    <select id="range">
+                        <option value="1">Últimas 24 horas</option>
+                        <option value="7">Últimos 7 dias</option>
+                        <option selected value="30">Últimos 30 dias</option>
+                        <option value="90">Últimos 90 dias</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="demo-banner">
+                MODO DE SIMULAÇÃO — medições sintéticas, previsões ilustrativas e definições apenas de monitorização.
+                Não são enviados comandos nem mensagens de correio eletrónico.
+            </div>
+
+            <div class="page" id="dashboard">
+                <div class="kpis" id="kpis"></div>
+
+                <div class="middle">
+                    <section class="panel">
+                        <h2>⌁ Tendências da bateria</h2>
+                        <div class="legend">
+                            <label><input checked data-series="soc" type="checkbox" /> <i class="blue"></i> SoC</label>
+                            <label><input checked data-series="voltage" type="checkbox" /> <i class="green"></i> Tensão</label>
+                            <label><input checked data-series="temp" type="checkbox" /> <i class="amber"></i> Temperatura</label>
+                        </div>
+                        <div aria-label="Tendências da bateria" class="chart" id="trend"></div>
+                    </section>
+
+                    <section class="panel">
+                        <h2>◷ Previsão de manutenção</h2>
+                        <div class="prediction">
+                            <div>
+                                <small>Período de inspeção ilustrativo</small>
+                                <h2 class="good" id="window">4–6 meses</h2>
+                                <small>Estimativa de vida útil não validada</small>
+                            </div>
+                            <div class="ring" id="health-ring">
+                                <strong id="ring-value">92%</strong>
+                                <small>SoH (demonstração)</small>
+                            </div>
+                        </div>
+                        <h3>Fatores de previsão</h3>
+                        <dl id="factors"></dl>
+                        <button data-go="predictions">Ver previsão →</button>
+                    </section>
+
+                    <section class="panel">
+                        <h2>♧ Alertas e avisos</h2>
+                        <div id="alert-preview"></div>
+                        <button data-go="alerts">Ver todos os alertas →</button>
+                    </section>
+                </div>
+
+                <div class="bottom">
+                    <section class="panel">
+                        <h2>♧ Condições ambientais</h2>
+                        <div class="env-kpis" id="env-kpis"></div>
+                        <div class="chart compact" id="environment"></div>
+                        <small id="dew"></small>
+                    </section>
+
+                    <section class="panel">
+                        <h2>▦ Cronologia de utilização da bateria</h2>
+                        <div id="timeline"></div>
+                        <div class="legend">
+                            <span><i class="green"></i> Carregamento</span>
+                            <span><i class="blue"></i> Descarga</span>
+                            <span><i class="gray"></i> Em repouso</span>
+                            <span><i class="red"></i> Alerta</span>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h2>⚙ Definições rápidas de monitorização</h2>
+                        <div id="quick-settings"></div>
+                        <button class="primary" data-go="settings">Abrir definições avançadas</button>
+                    </section>
+                </div>
+            </div>
+
+            <div class="page" hidden id="live">
+                <div class="panel">
+                    <h2>Medições elétricas em tempo real</h2>
+                    <div id="live-table"></div>
+                </div>
+                <div class="panel">
+                    <h2>Tensões individuais das células (simuladas)</h2>
+                    <div class="cells" id="cells"></div>
+                </div>
+            </div>
+
+            <div class="page" hidden id="history">
+                <section class="panel">
+                    <h2>Tendências elétricas históricas</h2>
+                    <div class="chart large" id="history-chart"></div>
+                </section>
+                <section class="panel">
+                    <h2>Tendências ambientais históricas</h2>
+                    <div class="chart large" id="history-env"></div>
+                </section>
+            </div>
+
+            <div class="page" hidden id="predictions">
+                <section class="panel">
+                    <h2>Evolução da capacidade e previsão ilustrativa</h2>
+                    <p class="muted">
+                        Observações sintéticas de capacidade e extrapolação por regressão linear.
+                        Não constitui uma avaliação real do estado da bateria.
+                    </p>
+                    <div class="chart large" id="forecast"></div>
+                    <p id="forecast-text"></p>
+                </section>
+                <section class="panel">
+                    <h2>Tarefas de manutenção</h2>
+                    <div id="tasks"></div>
+                    <form id="task-form">
+                        <label>
+                            Tarefa
+                            <input maxlength="120" name="task" placeholder="Inspecionar o compartimento da bateria" required />
+                        </label>
+                        <label>
+                            Data limite
+                            <input name="due" required type="date" />
+                        </label>
+                        <button class="primary">Adicionar tarefa</button>
+                    </form>
+                </section>
+            </div>
+
+            <div class="page" hidden id="alerts">
+                <section class="panel">
+                    <h2>Histórico de alarmes</h2>
+                    <div class="toolbar">
+                        <select id="filter">
+                            <option value="all">Todos os níveis</option>
+                            <option value="warning">Avisos</option>
+                            <option value="critical">Críticos</option>
+                            <option value="info">Notificações</option>
+                        </select>
+                        <button id="test-alert">Gerar aviso de teste</button>
+                    </div>
+                    <div id="alert-list"></div>
+                </section>
+            </div>
+
+            <div class="page" hidden id="settings">
+                <section class="panel">
+                    <h2>Configuração da monitorização</h2>
+                    <p>As definições aplicam-se apenas a esta simulação no navegador. Não são limites de proteção do equipamento.</p>
+                    <form id="settings-form">
+                        <div id="advanced-settings"></div>
+                        <div class="toolbar">
+                            <button class="primary">Guardar definições</button>
+                            <button id="reset" type="button">Repor valores predefinidos</button>
+                        </div>
+                    </form>
+                    <p id="save-status" role="status"></p>
+                </section>
+
+                <section class="panel">
+                    <h2>Reavaliação de limites históricos</h2>
+                    <p>Verificar quantas amostras históricas ultrapassam os limites guardados.</p>
+                    <button id="replay">Executar reavaliação</button>
+                    <p id="replay-result" role="status"></p>
+                </section>
+
+                <section class="panel">
+                    <h2>Configuração das notificações por correio eletrónico</h2>
+                    <p>Futuro servidor: retransmissor Postfix local. Esta demonstração não utiliza credenciais nem envia mensagens.</p>
+                    <button id="email-test">Simular notificação por correio eletrónico</button>
+                    <p id="email-result" role="status"></p>
+                </section>
+            </div>
+
+            <div class="page" hidden id="system">
+                <section class="panel">
+                    <h2>Estado dos dispositivos e sensores</h2>
+                    <div id="system-table"></div>
+                </section>
+                <section class="panel">
+                    <h2>Controlos de simulação</h2>
+                    <div class="toolbar">
+                        <button data-scenario="normal">Normal</button>
+                        <button data-scenario="hot">Temperatura elevada</button>
+                        <button data-scenario="humid">Humidade elevada</button>
+                        <button data-scenario="low">Carga reduzida</button>
+                        <button data-scenario="offline">Perda de ligação</button>
+                    </div>
+                    <p id="scenario-status"></p>
+                </section>
+            </div>
+
+            <div class="page" hidden id="reports">
+                <section class="panel">
+                    <h2>Exportar dados de simulação</h2>
+                    <p>Exportar o intervalo histórico selecionado ou a configuração atual.</p>
+                    <div class="toolbar">
+                        <button id="csv">Descarregar telemetria CSV</button>
+                        <button id="json">Descarregar telemetria JSON</button>
+                        <button id="config-export">Descarregar definições JSON</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div aria-live="polite" id="toast" role="status"></div>
+</body>
+
+</html>
