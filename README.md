@@ -17,8 +17,9 @@ A standalone browser-based battery management system monitoring demo. BattIQ dis
 
 ## View It Live
 
-[Open the BattIQ BMS Monitor demo](https://github.com/USERNAME/REPOSITORY)
+[Open the BattIQ BMS Monitor demo](https://vt0r0.github.io/batteryiq-demo-interface/index-en.html)
 
 ## Notes
 
 This project is a demonstration only. The measurements and forecasts are synthetic, and the monitoring configuration is stored locally in the browser.
+Working backend api and other software is still being developed on secure server.
